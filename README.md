@@ -57,4 +57,23 @@ been tested in game, and the destination should already have visited that planet
 **PlanetCrafter_Claude_helper.py** is an earlier draft kept for reference. It is a set of
 functions to import, not a script that prints a report, and some are hardcoded to one base.
  
+**PlanetCrafter_Tools.py** helps you find, separate and copy pieces without searching
+save files by hand. Keep it in the same folder as `PlanetCrafter_Checks.py`.
+It never changes your input files.
+
+```
+python PlanetCrafter_Tools.py find 1182.5,-1018,1029.4 Save1.json Save2.json
+python PlanetCrafter_Tools.py split MySave.json --out parts
+python PlanetCrafter_Tools.py extract Source.json --dest MySave.json --out parts --planet Aqualis
+```
+
+- `find` lists the pieces at or near a spot, including above and below, in any number of saves.
+- `split` writes one paste file of placed pieces per planet, without chest contents.
+- `extract` writes paste files for chosen pieces and their chest contents, numbered so
+  they don't clash with your destination save. Narrow it with `--planet`, `--types` or
+  `--box`, or move pieces to another planet with `--to`.
+
+Back up your saves first, and try pasted results on a copy. The `--to` and `--box`
+options have not been tested, and pasted results have not been checked in game.
+
 Unofficial fan tool, not affiliated with Miju Games. Use at your own risk.
