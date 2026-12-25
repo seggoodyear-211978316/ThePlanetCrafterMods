@@ -54,7 +54,7 @@ python PlanetCrafter_Copy_Base.py source.json dest.json out.json --from Prime --
 Chests arrive empty unless you add `--contents`. Copying to a different planet has not
 been tested in game, and the destination should already have visited that planet.
  
-**PlanetCrafter_Claude_helper.py** is a rough working helper, not a finished tool.
-Some of its functions are hardcoded to one particular base.
+**PlanetCrafter_Claude_helper.py** is an earlier draft kept for reference. It is a set of
+functions to import, not a script that prints a report, and some are hardcoded to one base.
  
 Unofficial fan tool, not affiliated with Miju Games. Use at your own risk.
