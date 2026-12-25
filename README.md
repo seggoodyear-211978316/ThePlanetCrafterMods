@@ -1,6 +1,28 @@
 # ThePlanetCrafterMods
 The Planet Crafter Save File Editing
 
+
+## Other scripts
+
+**PlanetCrafter_Copy_Base.py** copies placed pieces and chests from one save into a new file.
+
+```
+python PlanetCrafter_Copy_Base.py source.json dest.json out.json --from Prime --to Humble
+```
+
+Chests arrive empty unless you add `--contents`. Copying to a different planet has not
+been tested in game, and the destination should already have visited that planet.
+
+**PlanetCrafter_Claude_helper.py** is a rough working helper, not a finished tool.
+Some of its functions are hardcoded to one particular base.
+
+## Known issue with merge.py
+
+merge.py version 9 can crash on newer saves at the `specificUnlocks` field. Adding
+`.split(',')[0]` to the end of both `unitMagneticStabilizationLevel =` lines lets it
+finish, but the merged file loses `specificUnlocks`. Keep your backups.
+
+
 # Planet Crafter Save Checker
 
 A small script that checks and compares Planet Crafter save files: doubled pieces,
