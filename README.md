@@ -33,10 +33,12 @@ Options: `--planet Prime`, `--near-distance 0.1`, `--keep-links`
  
 ## merge.py (unofficial fork)
  
-`merge.py` combines two save files. The original is a community script by its anonymous
-author: [link to the original page]. This fork was repaired by Claude (Anthropic's AI)
-from my idea and direction.
- 
+`merge.py` combines two save files. The original is by **Nicki0**, from
+[mcnicki2002/PlanetCrafterMods](https://github.com/mcnicki2002/PlanetCrafterMods/tree/main/MergeSaveFiles),
+and is licensed under Apache-2.0 (see `LICENSE-merge.txt`). That license covers `merge.py`;
+the MIT license in this repository does not. This unofficial fork was repaired by Claude
+(Anthropic's AI) from my idea and direction.
+
 Changes from version 9:
  
 - No longer crashes on the `specificUnlocks` field, and keeps it in the merged save.
