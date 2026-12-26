@@ -1,8 +1,10 @@
 # ThePlanetCrafterMods
 The Planet Crafter Save File Editing
  
-## Planet Crafter Save Checker
- 
+## Planet Crafter Save Checker V2 Strict OverLap Pass Mode!! 😂
+## OutPuts REVIEW_IMMEDIATELY.txt File!! 🖖🖥️
+## Comtrya!, Ad Astra Per Aspera!, "Nou ani Anquietas" or "Nos sumus Antiquitas"!! 
+
 A small script that checks and compares Planet Crafter save files: doubled pieces,
 missing pieces, duplicate IDs and containers with no storage record.
 Needs Python 3.8 or newer and nothing else. **Back up your saves first.**
