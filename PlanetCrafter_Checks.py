@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Planet Crafter save checker. Your input files are never changed.
+Every run also writes REVIEW_IMMEDIATELY.txt (strict overlap pass).
 
   Check one save:     python PlanetCrafter_Checks.py MySave.json
   Compare two:        python PlanetCrafter_Checks.py A.json B.json
@@ -121,6 +122,137 @@ def find_doubles(save, distance):
     return safe, check
 
 
+# Structures with a fixed grid step: two of the same type closer than this overlap partway.
+GRID_STEPS = {'Foundation': 6.0, 'pod': 8.0}
+REVIEW_FILE = 'REVIEW_IMMEDIATELY.txt'
+
+
+def strict_overlaps(save, distance):
+    """Every overlapping pair, even ones the doubles check tolerates. Removes nothing."""
+    pieces = [o for o in save.placed if o['_pos'] != (0.0, 0.0, 0.0)]
+    cell = max([distance, 1.0] + list(GRID_STEPS.values()))
+    grid = collections.defaultdict(list)
+    found = []
+    for o in pieces:
+        planet = o.get('planet')
+        x, y, z = (math.floor(v / cell) for v in o['_pos'])
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for k in (-1, 0, 1):
+                    for b in grid.get((planet, x+i, y+j, z+k), []):
+                        gap = math.dist(o['_pos'], b['_pos'])
+                        flat = math.hypot(o['_pos'][0] - b['_pos'][0], o['_pos'][2] - b['_pos'][2])
+                        step = GRID_STEPS.get(o['gId']) if o['gId'] == b['gId'] else None
+                        if gap <= distance:
+                            turn = 'same rotation' if rotation(o) == rotation(b) else 'different rotation'
+                            found.append((0 if turn == 'same rotation' else 1, gap, turn, b, o))
+                        elif step and abs(o['_pos'][1] - b['_pos'][1]) < 1 and flat < step - 0.1:
+                            found.append((2, gap, 'partway overlap', b, o))
+        grid[(planet, x, y, z)].append(o)
+    return sorted(found, key=lambda f: (f[0], f[1]))
+
+
+LOOSE = ('ToxicGoo', 'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Osmium', 'Alloy')
+
+
+def tier(found):
+    rank, _, _, b, o = found
+    if b['_pos'] == o['_pos'] == (-500.0, -500.0, -500.0):
+        return 4  # rockets and orbit items are stored on one shared spot
+    if b['gId'].startswith(LOOSE) or o['gId'].startswith(LOOSE):
+        return 3
+    return rank
+
+
+def review_text(labels_saves, distance):
+    titles = ('REVIEW FIRST: same spot, same rotation', 'Same spot, different rotation (may be intended)',
+              'Same type, overlapping partway', 'Loose resources and items (low priority)',
+              'Orbit storage spot -500,-500,-500 (expected)')
+    out = ['REVIEW IMMEDIATELY - nothing has been changed or removed', '']
+    for label, save in labels_saves:
+        found = strict_overlaps(save, distance)
+        out.append(f'=== {label}: {save.path.name}: {len(found)} overlapping pairs ===')
+        out.extend(f'   {sum(tier(f) == n for f in found):>3}  {t}' for n, t in enumerate(titles))
+        for n, title in enumerate(titles):
+            group = [f for f in found if tier(f) == n]
+            out.append(f'-- {title}: {len(group)}')
+            for _, gap, turn, b, o in group:
+                out.append(f'  {pname(o.get("planet"))} | {gap:.2f} apart')
+                out.append(f'    {describe(b)} (id {b["id"]})')
+                out.append(f'    {describe(o)} (id {o["id"]})')
+        out.append('')
+    return '\n'.join(out) + '\n'
+
+
+# Approximate widths in game units. Height is not stored, so only near-level pieces are compared.
+FOOTPRINT = {'pod': 8, 'podAngle': 8, 'PodUnderground': 8, 'Pod4x': 16,
+             'Pod9xA': 24, 'Pod9xB': 24, 'Pod9xC': 24,
+             'Foundation': 6, 'FoundationAngle': 6, 'FoundationSlope': 6}
+
+
+def identity(o):
+    return (o.get('planet'), o['gId'], o.get('pos'), o.get('rot'))
+
+
+def reference_text(old, new, label):
+    """What changed since a known-good save: new buildings that collide, and pieces that vanished."""
+    before = collections.Counter(map(identity, old.placed))
+    fresh, left = set(), before.copy()
+    for o in new.placed:
+        if left[identity(o)]:
+            left[identity(o)] -= 1
+        else:
+            fresh.add(id(o))
+    pieces = [o for o in new.placed if o['gId'] in FOOTPRINT]
+    hits = []
+    for i, a in enumerate(pieces):
+        for b in pieces[i + 1:]:
+            if not (id(a) in fresh or id(b) in fresh) or a.get('planet') != b.get('planet'):
+                continue
+            (ax, ay, az), (bx, by, bz) = a['_pos'], b['_pos']
+            limit = (FOOTPRINT[a['gId']] + FOOTPRINT[b['gId']]) / 2 - 0.5
+            if abs(ay - by) < 3 and abs(ax - bx) < limit and abs(az - bz) < limit:
+                hits.append((a, b) if id(b) in fresh else (b, a))
+    hits.sort(key=lambda h: (str(h[1].get('planet')), h[1]['_pos'][1], h[1]['_pos'][0], h[1]['_pos'][2]))
+    out = [f'=== {label}: NEW BUILDING PIECES OVERLAPPING (compared with {old.path.name}): {len(hits)} ===',
+           'Some may be intended. Check each spot in game.']
+    for a, b in hits:
+        tag = 'new' if id(a) in fresh else 'was already there'
+        out.append(f'  {pname(b.get("planet"))} level {b["_pos"][1]:g}')
+        out.append(f'    {describe(a)} (id {a["id"]}, {tag})')
+        out.append(f'    {describe(b)} (id {b["id"]}, new)')
+    after = collections.Counter(map(identity, new.placed))
+    gone, spare = [], after.copy()
+    for o in old.placed:
+        if spare[identity(o)]:
+            spare[identity(o)] -= 1
+        else:
+            gone.append(o)
+    out += ['', f'=== PIECES IN {old.path.name} THAT ARE NOT IN {new.path.name}: {len(gone)} ===']
+    for o in gone:
+        out.append(f'  {describe(o)} (id {o["id"]})')
+        inv = old.inventories.get(o.get('liId'))
+        held = [i for i in (inv or {}).get('woIds', '').split(',') if i]
+        if held:
+            lost = sum(int(i) not in new.by_id for i in held)
+            out.append(f'    held {len(held)} items; {lost} of them are no longer in the save')
+    owners = {o['liId']: o for o in old.objects if o.get('liId')}
+    shrunk = []
+    for number, inv in old.inventories.items():
+        lost = [int(i) for i in inv.get('woIds', '').split(',') if i and int(i) not in new.by_id]
+        if lost:
+            shrunk.append((len(lost), number, lost))
+    out += ['', f'=== STORED ITEMS NO LONGER IN THE SAVE: {sum(n for n, _, _ in shrunk)} ===',
+            'Items you used in game since the older save will show here too.']
+    for count, number, lost in sorted(shrunk, reverse=True):
+        o = owners.get(number)
+        where = f'{o["gId"]} at {o.get("pos")} on {pname(o.get("planet"))}' if o else 'no container found'
+        kinds = collections.Counter(old.by_id[i]['gId'] for i in lost if i in old.by_id)
+        out.append(f'  storage {number} ({where}): {count}')
+        out.append('    ' + ', '.join(f'{g} x{n}' for g, n in kinds.most_common()))
+    return '\n'.join(out) + '\n'
+
+
 def describe(o):
     return (f"line {o['_line']}: {o['gId']} at {o.get('pos')} on {pname(o.get('planet'))}")
 
@@ -221,6 +353,9 @@ def main():
     p.add_argument('--for-merge', action='store_true', help='also write cleaned A and B saves for merge.py')
     p.add_argument('--planet', type=planet_id, help='only compare this planet (name or ID)')
     p.add_argument('--near-distance', type=float, default=0.10, help='how close counts as the same spot (default 0.10)')
+    p.add_argument('--strict-distance', type=float, default=1.0,
+                   help='flag any two pieces this close for review (default 1.0)')
+    p.add_argument('--reference', metavar='OLD', help='a known-good earlier save: flag new overlaps and lost pieces')
     p.add_argument('--keep-links', action='store_true', help='keep storage numbers that A already has (linked chests)')
     args = p.parse_args()
     if args.for_merge and not (args.other and args.out):
@@ -289,6 +424,17 @@ def main():
                 say('  Passed. Writing merge_A.json and merge_B.json')
                 for label, s, safe in zip('AB', saves, doubles):
                     outputs[f'merge_{label}.json'] = cleaned_text(s, {x['_line'] for x, _ in safe})
+
+    review = review_text(list(zip('AB', saves)), args.strict_distance)
+    if args.reference:
+        old = Save(args.reference)
+        review = reference_text(old, saves[0], 'A') + '\n' + review
+    counts = [l for l in review.splitlines() if l.startswith('===')]
+    say(f'=== Strict pass (details in {REVIEW_FILE}) ===')
+    report.extend('  ' + l.strip('= ') for l in counts)
+    folder = Path(args.out or '.')
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / REVIEW_FILE).write_bytes(review.encode('utf-8'))
 
     print('\n'.join(report))
     if args.out:
