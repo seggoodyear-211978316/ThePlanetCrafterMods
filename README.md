@@ -1,7 +1,8 @@
 # ThePlanetCrafterMods
 The Planet Crafter Save File Editing
  
-## Planet Crafter Save Checker V2 Strict OverLap Pass Mode!! 😂
+## Planet Crafter Save Checker V3 Strict OverLap Pass Mode!! 😂
+## Now ByPass Ore On Ground!! and stuff in Orbit at -500 -500 -500!! 😂
 ## OutPuts REVIEW_IMMEDIATELY.txt File!! 🖖🖥️
 ## Comtrya!, Ad Astra Per Aspera!, "Nou ani Anquietas" or "Nos sumus Antiquitas"!! 
 
