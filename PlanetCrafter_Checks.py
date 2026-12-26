@@ -127,6 +127,22 @@ GRID_STEPS = {'Foundation': 6.0, 'pod': 8.0}
 REVIEW_FILE = 'REVIEW_IMMEDIATELY.txt'
 
 
+# Normal in game, so never flagged.
+ALWAYS_FINE = ('ToxicGoo', 'RocketDrones', 'RocketInformations',
+               'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Osmium', 'Alloy')  # dropped items on the ground
+
+
+def expected(a, b):
+    """Overlaps that are part of the game, not a problem."""
+    if a['gId'].startswith(ALWAYS_FINE) or b['gId'].startswith(ALWAYS_FINE):
+        return True
+    if a['gId'] == b['gId'] == 'CookCocoaGrowable':  # plants sharing a flower bed
+        return True
+    orbit = (-500.0, -500.0, -500.0)
+    return (a['_pos'] == b['_pos'] == orbit
+            and (a['gId'].startswith('SpaceMultiplier') or b['gId'].startswith('SpaceMultiplier')))
+
+
 def strict_overlaps(save, distance):
     """Every overlapping pair, even ones the doubles check tolerates. Removes nothing."""
     pieces = [o for o in save.placed if o['_pos'] != (0.0, 0.0, 0.0)]
@@ -142,6 +158,8 @@ def strict_overlaps(save, distance):
                     for b in grid.get((planet, x+i, y+j, z+k), []):
                         gap = math.dist(o['_pos'], b['_pos'])
                         flat = math.hypot(o['_pos'][0] - b['_pos'][0], o['_pos'][2] - b['_pos'][2])
+                        if expected(o, b):
+                            continue
                         step = GRID_STEPS.get(o['gId']) if o['gId'] == b['gId'] else None
                         if gap <= distance:
                             turn = 'same rotation' if rotation(o) == rotation(b) else 'different rotation'
@@ -159,14 +177,14 @@ def tier(found):
     rank, _, _, b, o = found
     if b['_pos'] == o['_pos'] == (-500.0, -500.0, -500.0):
         return 4  # rockets and orbit items are stored on one shared spot
-    if b['gId'].startswith(LOOSE) or o['gId'].startswith(LOOSE):
+    if b['gId'].startswith(LOOSE + ('EscapePod',)) or o['gId'].startswith(LOOSE + ('EscapePod',)):
         return 3
     return rank
 
 
 def review_text(labels_saves, distance):
     titles = ('REVIEW FIRST: same spot, same rotation', 'Same spot, different rotation (may be intended)',
-              'Same type, overlapping partway', 'Loose resources and items (low priority)',
+              'Same type, overlapping partway', 'Escape pods (deconstruct spare ones with the multi-tool) and other low priority',
               'Orbit storage spot -500,-500,-500 (expected)')
     out = ['REVIEW IMMEDIATELY - nothing has been changed or removed', '']
     for label, save in labels_saves:
