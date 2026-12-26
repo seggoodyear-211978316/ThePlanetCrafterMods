@@ -5,6 +5,15 @@ The Planet Crafter Save File Editing
 ## OutPuts REVIEW_IMMEDIATELY.txt File!! 🖖🖥️
 ## Comtrya!, Ad Astra Per Aspera!, "Nou ani Anquietas" or "Nos sumus Antiquitas"!! 
 
+
+```
+Every run also writes `REVIEW_IMMEDIATELY.txt`, listing pieces that overlap. 
+Use `--strict-distance 1.0` to change how close counts. To compare against a 
+known-good earlier save, add `--reference OldSave.json`; this also lists new 
+building overlaps, missing pieces and missing stored items.
+```
+
+
 A small script that checks and compares Planet Crafter save files: doubled pieces,
 missing pieces, duplicate IDs and containers with no storage record.
 Needs Python 3.8 or newer and nothing else. **Back up your saves first.**
