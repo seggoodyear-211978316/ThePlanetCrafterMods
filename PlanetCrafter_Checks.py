@@ -129,14 +129,14 @@ REVIEW_FILE = 'REVIEW_IMMEDIATELY.txt'
 
 # Normal in game, so never flagged.
 ALWAYS_FINE = ('ToxicGoo', 'RocketDrones', 'RocketInformations',
-               'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Osmium', 'Alloy')  # dropped items on the ground
+               'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Iridium', 'Phosphorus', 'Silicon', 'Minable-', 'Obsidian', 'Aluminium', 'Osmium', 'Alloy')  # dropped items on the ground
 
 
 def expected(a, b):
     """Overlaps that are part of the game, not a problem."""
     if a['gId'].startswith(ALWAYS_FINE) or b['gId'].startswith(ALWAYS_FINE):
         return True
-    if a['gId'] == b['gId'] == 'CookCocoaGrowable':  # plants sharing a flower bed
+    if a['gId'] == b['gId'] == 'CookCocoaGrowable', 'Vegetable0Growable', 'Vegetable1Growable', 'Vegetable2Growable', 'Vegetable3Growable':  # plants sharing a flower bed
         return True
     orbit = (-500.0, -500.0, -500.0)
     return (a['_pos'] == b['_pos'] == orbit
@@ -170,7 +170,7 @@ def strict_overlaps(save, distance):
     return sorted(found, key=lambda f: (f[0], f[1]))
 
 
-LOOSE = ('ToxicGoo', 'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Osmium', 'Alloy')
+LOOSE = ('ToxicGoo', 'Rod-', 'Iron', 'Cobalt', 'Titanium', 'Iridium', 'Phosphorus', 'Silicon', 'Minable-', 'Obsidian', 'Aluminium', 'Osmium', 'Alloy')
 
 
 def tier(found):
