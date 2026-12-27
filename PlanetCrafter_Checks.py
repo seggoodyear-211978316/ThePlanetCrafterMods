@@ -123,7 +123,7 @@ def find_doubles(save, distance):
 
 
 # Structures with a fixed grid step: two of the same type closer than this overlap partway.
-GRID_STEPS = {'Foundation': 6.0, 'pod': 8.0}
+GRID_STEPS = {'Foundation': 6.0, 'pod': 8.0, 'Farm1': 6.0}
 REVIEW_FILE = 'REVIEW_IMMEDIATELY.txt'
 
 
@@ -136,7 +136,10 @@ def expected(a, b):
     """Overlaps that are part of the game, not a problem."""
     if a['gId'].startswith(ALWAYS_FINE) or b['gId'].startswith(ALWAYS_FINE):
         return True
-    if a['gId'] == b['gId'] and a['gId'] in ('CookCocoaGrowable', 'Vegetable0Growable', 'Vegetable1Growable', 'Vegetable2Growable', 'Vegetable3Growable'):  # plants sharing a flower bed
+    if a['gId'] == b['gId'] and a['gId'] in ('CookCocoaGrowable', 'Vegetable0Growable', 'Vegetable1Growable', 'Vegetable2Growable', 'Vegetable3Growable') and a['pos'] != b['pos']:  # flower bed, but not exact copies
+        return True
+    kinds = (a['gId'], b['gId'])
+    if 'Farm1' in kinds and any(k.endswith('Growable') for k in kinds):  # crops grow in the farm
         return True
     orbit = (-500.0, -500.0, -500.0)
     return (a['_pos'] == b['_pos'] == orbit
@@ -205,7 +208,8 @@ def review_text(labels_saves, distance):
 # Approximate widths in game units. Height is not stored, so only near-level pieces are compared.
 FOOTPRINT = {'pod': 8, 'podAngle': 8, 'PodUnderground': 8, 'Pod4x': 16,
              'Pod9xA': 24, 'Pod9xB': 24, 'Pod9xC': 24,
-             'Foundation': 6, 'FoundationAngle': 6, 'FoundationSlope': 6}
+             'Foundation': 6, 'FoundationAngle': 6, 'FoundationSlope': 6,
+             'Farm1': 6}
 
 
 def identity(o):
@@ -227,6 +231,9 @@ def reference_text(old, new, label):
         for b in pieces[i + 1:]:
             if not (id(a) in fresh or id(b) in fresh) or a.get('planet') != b.get('planet'):
                 continue
+            kinds = (a['gId'], b['gId'])
+            if 'Farm1' in kinds and any(k.startswith('Foundation') for k in kinds):
+                continue  # a farm is meant to sit on a foundation
             (ax, ay, az), (bx, by, bz) = a['_pos'], b['_pos']
             limit = (FOOTPRINT[a['gId']] + FOOTPRINT[b['gId']]) / 2 - 0.5
             if abs(ay - by) < 3 and abs(ax - bx) < limit and abs(az - bz) < limit:
