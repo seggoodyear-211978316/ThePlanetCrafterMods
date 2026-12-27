@@ -136,7 +136,7 @@ def expected(a, b):
     """Overlaps that are part of the game, not a problem."""
     if a['gId'].startswith(ALWAYS_FINE) or b['gId'].startswith(ALWAYS_FINE):
         return True
-    if a['gId'] == b['gId'] == 'CookCocoaGrowable', 'Vegetable0Growable', 'Vegetable1Growable', 'Vegetable2Growable', 'Vegetable3Growable':  # plants sharing a flower bed
+    if a['gId'] == b['gId'] and a['gId'] in ('CookCocoaGrowable', 'Vegetable0Growable', 'Vegetable1Growable', 'Vegetable2Growable', 'Vegetable3Growable'):  # plants sharing a flower bed
         return True
     orbit = (-500.0, -500.0, -500.0)
     return (a['_pos'] == b['_pos'] == orbit
