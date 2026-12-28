@@ -46,16 +46,18 @@ import os
 # - NOTE: This script was created for the moons update (v1.518 - v1.526) and it will break when the save file format changes. 
 # 		Make sure you have the latest version of the script. Please contact the author about bugs or script updates.
 # 
-# Last tested game version: v2.010
+# Last tested game version (unofficial fork v10): v2.210
+# Last tested game version (Nicki0 original v9): v2.004
 #
-# Script author: Anonymous & Claude, an AI by Anthropic
-# 	Contact: Anonymous on the Planet Crafter (MijuGames)
-# Script version: 10 (unofficial fork)
+# Original script author: Nicki0
+# 	Contact: Nicki0 on the Planet Crafter (MijuGames) discord server
+# 	Source: https://github.com/mcnicki2002/PlanetCrafterMods/tree/main/MergeSaveFiles
+# 	License: Apache-2.0 (see LICENSE-merge.txt)
+#
+# Script version: 10 (unofficial fork, modified from version 9)
+# Fork maintained at: https://github.com/seggoodyear-211978316/ThePlanetCrafterMods
+# Changes written by Claude, an AI by Anthropic. Report problems with the fork there, not to Nicki0.
 # 
-# Script author: Nicki0
-# 	Contact: Nicki0 on the Planet Crafter (MijuGames) discord server; Or open an issue in the github repo.
-# Script version: 9, Last tested game version: v2.004
-#
 # Changelog v2:
 # - fixed drone inventories not being merged properly
 # - added sanitization
@@ -102,8 +104,12 @@ newSaveFileIngameName = "" # Set a name that will be shown in-game; if empty, th
 # Do not change anything below if you don't know what you are doing.
 # If you know what you are doing, I promise that I usually use better names for variables.
 
-primaryFilePath = os.environ['LOCALAPPDATA'] + "low/MijuGames/Planet Crafter/" + primaryFileName
-secondaryFilePath = os.environ['LOCALAPPDATA'] + "low/MijuGames/Planet Crafter/" + secondaryFileName
+import sys
+if len(sys.argv) == 3:
+    primaryFileName, secondaryFileName = sys.argv[1], sys.argv[2]
+saveFolder = os.environ['LOCALAPPDATA'] + "low/MijuGames/Planet Crafter/"
+primaryFilePath = os.path.join(saveFolder, primaryFileName)
+secondaryFilePath = os.path.join(saveFolder, secondaryFileName)
 
 if not os.path.exists(primaryFilePath):
 	print("File " + primaryFileName + " not found")
