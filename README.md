@@ -115,6 +115,91 @@ Back up your saves first, and try pasted results on a copy. The `--to` and `--bo
 options have not been tested, and pasted results have not been checked in game.
 
 
+# PlanetCrafter_Remove_Base.py
+
+Takes pieces out of a save and keeps them in a side file, so you can put them back later. It never changes the save you give it. It always writes a new one.
+
+## Before you start
+
+1. Close the loaded save in game.
+2. Put a **copy** of your save in the same folder as the script.
+3. Open PowerShell in that folder.
+
+## Remove a base
+
+```powershell
+python PlanetCrafter_Remove_Base.py remove SaveB.json Test.json --planet Magnetaris
+```
+
+| Word | Meaning |
+|---|---|
+| `remove` | take pieces out |
+| `SaveB.json` | the save to read (not changed) |
+| `Test.json` | the new save to write |
+| `--planet Magnetaris` | which planet (required) |
+
+You get two files:
+
+- `Test.json`: the save without those pieces. Copy this one into the game's save folder.
+- `Test.parts.json`: the removed pieces. **Keep it with the script, not in the save folder.**
+
+Planets: `Prime`, `Humble`, `Skeo`, `Selenea`, `Toxicity`, `Magnetaris`, `Aqualis`.
+
+This removes every placed piece on that planet that the options select, plus what's stored in them. Your backpack and equipment contents are left alone.
+
+## Remove only part of it
+
+Half:
+
+```powershell
+python PlanetCrafter_Remove_Base.py remove SaveB.json Half1.json --planet Magnetaris --part 1/2
+```
+
+`--part 2/2` is the other half. `1/4` to `4/4` are quarters. The pieces are split by position, west-to-east by the `x` number.
+
+A box (low and high for x, then y, then z):
+
+```powershell
+python PlanetCrafter_Remove_Base.py remove SaveB.json Box.json --planet Magnetaris --box=700,800,350,420,400,460
+```
+
+Keep the `=` after `--box`, so negative numbers work.
+
+## Put it back
+
+```powershell
+python PlanetCrafter_Remove_Base.py restore Test.json Back.json --parts Test.parts.json
+```
+
+| Word | Meaning |
+|---|---|
+| `restore` | put pieces back |
+| `Test.json` | the save to add them to |
+| `Back.json` | the new save to write |
+| `--parts Test.parts.json` | the side file from the remove step |
+
+If you played `Test.json` in game first, copy the newer version from the save folder and restore into that.
+
+## Finding what stops a save from loading
+
+1. Remove one planet and load the result. If it loads, the problem was probably in what you removed. If not, try another planet.
+2. On that planet, run `--part 1/2` and `--part 2/2` as two separate files, each from the original save.
+3. The one that loads had the problem piece taken out.
+4. Split that range again: after `1/2`, try `1/4` and `2/4`. After `2/2`, try `3/4` and `4/4`. Then `1/8`, and so on.
+
+## Messages you might see
+
+| Message | What to do |
+|---|---|
+| `Output must be a new file.` | Pick a new output name, or delete the old test file. |
+| `... .parts.json already exists.` | Pick a new output name. Don't delete a parts file you haven't restored. |
+| `remove needs --planet` | Add `--planet` and a name. |
+| `restore needs --parts` | Add `--parts` and the side file. |
+| `... already in the save. Nothing written.` | Those pieces were already put back. |
+
+Restored records go to the end of the list, so the file is not identical to the original, though the records are.
+
+
 # Blank planet headers
 
 The planet header is the section right after the first `@` in a save. It holds one line per planet. The Remove Base tool doesn't change it, so edit it by hand.
