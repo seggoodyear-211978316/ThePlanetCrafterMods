@@ -113,5 +113,35 @@ python PlanetCrafter_Tools.py extract Source.json --dest MySave.json --out parts
  
 Back up your saves first, and try pasted results on a copy. The `--to` and `--box`
 options have not been tested, and pasted results have not been checked in game.
- 
+
+
+# Blank planet headers
+
+The planet header is the section right after the first `@` in a save. It holds one line per planet. The Remove Base tool doesn't change it, so edit it by hand.
+
+## All planets, starting from zero
+
+```
+{"planetId":"Prime","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Humble","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Selenea","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Aqualis","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Skeo","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Toxicity","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
+{"planetId":"Magnetaris","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}
+```
+
+## Rules
+
+- Every line ends with `|` except the last one.
+- Keep the `@` above and below the section.
+- To bring back your progress, copy the planet's line from a backup instead of using zeros.
+- `specificUnlocks` is `true` for some planets in your Master (Humble and Aqualis). Keep the value from your backup if you have one.
+
+## The long number
+
+Your blank save has `-3.4028234663852887e38` for `unitPurificationLevel` and `unitMagneticStabilizationLevel`. It appears to mean "no value". The lines above use `0.0` instead. Setting it to `0` is something you do all the time: the game usually corrects it as things change on the planet, such as the magnetic anomalies on Magnetaris. The value for a fully restored magnetic field is not known yet.
+
+## Unofficial
+
 Unofficial fan tool, not affiliated with Miju Games. Use at your own risk.
