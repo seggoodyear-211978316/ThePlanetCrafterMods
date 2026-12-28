@@ -7,12 +7,10 @@ The Planet Crafter Save File Editing
 ## Comtrya!, Ad Astra Per Aspera!, "Nou ani Anquietas" or "Nos sumus Antiquitas"!! 
 
 
-```
 Every run also writes `REVIEW_IMMEDIATELY.txt`, listing pieces that overlap. 
 Use `--strict-distance 1.0` to change how close counts. To compare against a 
 known-good earlier save, add `--reference OldSave.json`; this also lists new 
 building overlaps, missing pieces and missing stored items.
-```
 
 
 A small script that checks and compares Planet Crafter save files: doubled pieces,
@@ -43,6 +41,28 @@ inventories in the fifth section. Positions and planets are unchanged.
 Options: `--planet Prime`, `--near-distance 0.1`, `--keep-links`
 (keeps linked storage such as a shared stash).
  
+`PlanetCrafter_Checks_v2.py` (Tinker Tom Railroad Version 2) takes the same commands, with extra
+ignore rules and footprint sizes for tinkering.
+
+## Launcher
+
+`Launcher.ps1` is a menu for these scripts. Keep it in the same folder as them, then run:
+
+```
+powershell -ExecutionPolicy Bypass -File .\Launcher.ps1
+```
+
+| Option | Does |
+|---|---|
+| 1 / 7 | Check or compare saves (original / V2) |
+| 2 | Merge two saves |
+| 3 | List or combine unlocks |
+| 4 | Copy a base between saves |
+| 5 | Find, split or extract |
+| 6 | Open the save folder |
+| 8 / 9 | Remove / restore a base |
+| 0 | Exit |
+
 ## merge.py (unofficial fork)
  
 `merge.py` combines two save files. The original is by **Nicki0**, from
@@ -59,6 +79,7 @@ Changes from version 9:
  
 To use it, put your two saves in the save folder, set `primaryFileName` and
 `secondaryFileName` near the middle of the script, then run `python merge.py`.
+If your copy has the command-line edit, `python merge.py First.json Second.json` also works.
 Read the notes at the top of the script first. It writes a new `-merged.json` file.
  
 It is meant for saves that haven't visited each other's planets. It can be used with
@@ -115,17 +136,17 @@ Back up your saves first, and try pasted results on a copy. The `--to` and `--bo
 options have not been tested, and pasted results have not been checked in game.
 
 
-# PlanetCrafter_Remove_Base.py
+## PlanetCrafter_Remove_Base.py
 
 Takes pieces out of a save and keeps them in a side file, so you can put them back later. It never changes the save you give it. It always writes a new one.
 
-## Before you start
+### Before you start
 
 1. Close the loaded save in game.
 2. Put a **copy** of your save in the same folder as the script.
 3. Open PowerShell in that folder.
 
-## Remove a base
+### Remove a base
 
 ```powershell
 python PlanetCrafter_Remove_Base.py remove SaveB.json Test.json --planet Magnetaris
@@ -147,7 +168,7 @@ Planets: `Prime`, `Humble`, `Skeo`, `Selenea`, `Toxicity`, `Magnetaris`, `Aquali
 
 This removes every placed piece on that planet that the options select, plus what's stored in them. Your backpack and equipment contents are left alone.
 
-## Remove only part of it
+### Remove only part of it
 
 Half:
 
@@ -165,7 +186,7 @@ python PlanetCrafter_Remove_Base.py remove SaveB.json Box.json --planet Magnetar
 
 Keep the `=` after `--box`, so negative numbers work.
 
-## Put it back
+### Put it back
 
 ```powershell
 python PlanetCrafter_Remove_Base.py restore Test.json Back.json --parts Test.parts.json
@@ -180,14 +201,14 @@ python PlanetCrafter_Remove_Base.py restore Test.json Back.json --parts Test.par
 
 If you played `Test.json` in game first, copy the newer version from the save folder and restore into that.
 
-## Finding what stops a save from loading
+### Finding what stops a save from loading
 
 1. Remove one planet and load the result. If it loads, the problem was probably in what you removed. If not, try another planet.
 2. On that planet, run `--part 1/2` and `--part 2/2` as two separate files, each from the original save.
 3. The one that loads had the problem piece taken out.
 4. Split that range again: after `1/2`, try `1/4` and `2/4`. After `2/2`, try `3/4` and `4/4`. Then `1/8`, and so on.
 
-## Messages you might see
+### Messages you might see
 
 | Message | What to do |
 |---|---|
@@ -199,12 +220,22 @@ If you played `Test.json` in game first, copy the newer version from the save fo
 
 Restored records go to the end of the list, so the file is not identical to the original, though the records are.
 
+### Copy world records (veins, elevators, loose junk)
 
-# Blank planet headers
+`remove`, `restore` and Copy Base don't carry these, because they have no planet or position and aren't stored in anything.
+
+```
+python PlanetCrafter_Remove_Base.py world Source.json New.json --into Target.json
+```
+
+`Source.json` has the records, `Target.json` is the save missing them, and `New.json` is written. Both must be the same world. It adds missing records only. With `--update`, records in both saves also take the values from `Source.json`, such as vein amounts.
+
+
+## Blank planet headers
 
 The planet header is the section right after the first `@` in a save. It holds one line per planet. The Remove Base tool doesn't change it, so edit it by hand.
 
-## All planets, starting from zero
+### All planets, starting from zero
 
 ```
 {"planetId":"Prime","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}|
@@ -216,17 +247,20 @@ The planet header is the section right after the first `@` in a save. It holds o
 {"planetId":"Magnetaris","unitOxygenLevel":0.0,"unitHeatLevel":0.0,"unitPressureLevel":0.0,"unitPlantsLevel":0.0,"unitInsectsLevel":0.0,"unitAnimalsLevel":0.0,"unitPurificationLevel":0.0,"unitMagneticStabilizationLevel":0.0,"specificUnlocks":false}
 ```
 
-## Rules
+### Rules
 
 - Every line ends with `|` except the last one.
 - Keep the `@` above and below the section.
 - To bring back your progress, copy the planet's line from a backup instead of using zeros.
 - `specificUnlocks` is `true` for some planets in your Master (Humble and Aqualis). Keep the value from your backup if you have one.
 
-## The long number
+### The long number
 
 Your blank save has `-3.4028234663852887e38` for `unitPurificationLevel` and `unitMagneticStabilizationLevel`. It appears to mean "no value". The lines above use `0.0` instead. Setting it to `0` is something you do all the time: the game usually corrects it as things change on the planet, such as the magnetic anomalies on Magnetaris. The value for a fully restored magnetic field is not known yet.
 
 ## Unofficial
 
 Unofficial fan tool, not affiliated with Miju Games. Use at your own risk.
+
+## Comtrya!, Ad Astra Per Aspera!, "Nou ani Anquietas" or "Nos sumus Antiquitas"!!
+## 🖖🖥️😂
