@@ -166,7 +166,8 @@ You get two files:
 
 Planets: `Prime`, `Humble`, `Skeo`, `Selenea`, `Toxicity`, `Magnetaris`, `Aqualis`.
 
-This removes every placed piece on that planet that the options select, plus what's stored in them. Your backpack and equipment contents are left alone.
+This removes every placed piece on that planet that the options select, plus what's stored in them.
+Your backpack, equipment and three stashes (storages 3 to 7) are left alone.
 
 ### Remove only part of it
 
